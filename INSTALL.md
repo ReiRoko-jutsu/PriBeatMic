@@ -1,0 +1,97 @@
+# How to install PriBeatMic
+
+PriBeatMic checks that your microphone works and how good it sounds. This page shows how to install it. You do not need any technical knowledge.
+
+**Download page:** REPO_URL/releases/latest
+
+Pick the section for your computer:
+
+- [Windows](#windows)
+- [Linux](#linux)
+- [Using the app](#using-the-app)
+- [If something goes wrong](#if-something-goes-wrong)
+- [For technical users](#for-technical-users)
+
+---
+
+## Windows
+
+1. Open the **download page** above.
+2. Under **Assets**, click **PriBeatMic-Setup-0.1.0.exe**. It saves to your Downloads folder.
+3. Open your **Downloads** folder and double-click the file.
+4. Windows may show a blue box that says **"Windows protected your PC"**. This appears because the app is new, not because it is harmful.
+   - Click **More info**.
+   - Click **Run anyway**.
+5. Click **Next**, then **Install**, then **Finish**.
+6. PriBeatMic opens. Later, you can find it in the **Start menu** by typing "PriBeatMic".
+
+To remove it: **Settings → Apps → Installed apps → PriBeatMic → Uninstall**.
+
+---
+
+## Linux
+
+1. Open the **download page** above.
+2. Under **Assets**, click **PriBeatMic-0.1.0.AppImage**. It saves to your Downloads folder.
+3. Open your **Downloads** folder in the file manager.
+4. Right-click the file and choose **Properties**.
+5. Go to the **Permissions** tab and tick **"Allow executing file as program"** (on some systems it says **"Is executable"**). Close the window.
+6. Double-click the file. PriBeatMic opens.
+
+There is nothing to install: the file *is* the app. Keep it somewhere you can find it, such as your Desktop. To remove it, delete the file.
+
+---
+
+## Using the app
+
+1. The app starts listening as soon as it opens. **Speak** and watch the green bar move.
+2. If the bar does not move, choose your microphone from the **Microphone** list at the top.
+3. Click **Record**, say a few words, click **Stop recording**, then press play to hear yourself.
+4. Click **Run check** for a quality grade. Stay quiet when asked, then read the sentence aloud.
+
+Nothing you say leaves your computer. The app does not use the internet.
+
+---
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| **"Microphone access was denied"** (Windows) | Open **Settings → Privacy & security → Microphone**. Turn on **Microphone access** and **Let desktop apps access your microphone**. Reopen the app. |
+| **"No microphone found"** | Check the microphone is plugged in. It appears in the list by itself a moment later. |
+| **"No signal"** | The microphone is muted or its volume is at zero. Check the mute button on the headset, then your system sound settings. |
+| **The bar moves but the recording is silent** | Your speakers or headphones are the problem. Use the **Left / Both / Right** buttons under **Speaker test**. |
+| **Nothing happens when you double-click** (Linux) | Repeat step 5 of the Linux section. If it still does not open, ask a technical colleague to read the next section. |
+
+---
+
+## For technical users
+
+**Linux, from a terminal**
+
+```sh
+chmod +x PriBeatMic-0.1.0.AppImage
+./PriBeatMic-0.1.0.AppImage
+```
+
+- AppImages need FUSE 2. On Ubuntu 22.04 and newer: `sudo apt install libfuse2` (`libfuse2t64` on 24.04). Without FUSE, run with `--appimage-extract-and-run`.
+- A `pribeatmic-0.1.0.tar.gz` is also attached: unpack it and run `./pribeatmic` inside.
+
+**Windows, silent install**
+
+```bat
+PriBeatMic-Setup-0.1.0.exe /S
+```
+
+The installer is unsigned and installs per user, so it needs no administrator rights.
+
+**From source** (Node.js 20 or newer)
+
+```sh
+git clone REPO_URL.git
+cd REPO_NAME
+npm install
+npm start
+```
+
+Build the installers yourself with `npm run dist:linux` and `npm run dist:win` (the Windows build needs Wine when run on Linux). See [README.md](README.md) for details.

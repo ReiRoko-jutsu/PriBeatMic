@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriBeatMic</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>PriBeatMic</h1>
+    <label class="field grow">
+      <span>Microphone</span>
+      <select id="device"></select>
+    </label>
+    <label class="check" title="Removes speaker sound picked up by the mic"><input type="checkbox" id="ec"> Echo cancel</label>
+    <label class="check" title="Filters steady background noise"><input type="checkbox" id="ns"> Noise suppression</label>
+    <label class="check" title="Automatically adjusts input volume"><input type="checkbox" id="agc"> Auto gain</label>
+    <button id="toggle" class="primary">Start</button>
+  </header>
+
+  <div id="status" class="status" role="status">Starting…</div>
+
+  <main class="layout">
+    <section class="col side">
+      <div class="card">
+        <h2>Input level</h2>
+        <div class="meter" aria-hidden="true">
+          <div id="meterFill" class="meter-fill"></div>
+          <div id="meterHold" class="meter-hold"></div>
+        </div>
+        <div class="scale"><span>-72</span><span>-48</span><span>-24</span><span>-12</span><span>0 dBFS</span></div>
+        <div class="readouts">
+          <div><span class="label">RMS</span><span id="rmsVal" class="value">—</span></div>
+          <div><span class="label">Peak</span><span id="peakVal" class="value">—</span></div>
+          <div><span class="label">Clipping</span><span id="clipVal" class="value lamp">none</span></div>
+        </div>
+        <div class="readouts single">
+          <div><span class="label">Loudest frequency</span><span id="freqVal" class="value">—</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Monitor</h2>
+        <label class="check"><input type="checkbox" id="monitor"> Hear myself</label>
+        <label class="field">
+          <span>Volume</span>
+          <input type="range" id="monitorVol" min="0" max="1" step="0.01" value="0.8">
+        </label>
+        <p class="hint">Use headphones — speakers will feed back into the mic.</p>
+      </div>
+
+      <div class="card">
+        <h2>Speaker test</h2>
+        <div class="row">
+          <button data-pan="-1" class="tone">Left</button>
+          <button data-pan="0" class="tone">Both</button>
+          <button data-pan="1" class="tone">Right</button>
+        </div>
+        <p class="hint">Plays a short 440 Hz tone on the default output.</p>
+      </div>
+
+      <div class="card">
+        <h2>Device info</h2>
+        <dl id="info" class="kv"></dl>
+      </div>
+    </section>
+
+    <section class="col main">
+      <div class="card">
+        <h2>Waveform</h2>
+        <canvas id="wave" class="viz wave"></canvas>
+        <h2>Spectrum</h2>
+        <canvas id="spectrum" class="viz spectrum"></canvas>
+        <h2>Spectrogram</h2>
+        <canvas id="spectrogram" class="viz spectrogram"></canvas>
+      </div>
+
+      <div class="pair">
+        <div class="card">
+          <h2>Record &amp; playback</h2>
+          <div class="row">
+            <button id="recBtn" class="primary">Record</button>
+            <span id="recTime" class="value">0:00</span>
+          </div>
+          <audio id="player" controls hidden></audio>
+          <div class="row">
+            <button id="saveBtn" hidden>Save as WAV…</button>
+            <span id="recNote" class="hint"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quality check</h2>
+          <div class="row">
+            <button id="diagBtn" class="primary">Run check</button>
+            <button id="copyBtn" hidden>Copy report</button>
+          </div>
+          <div id="diagPrompt" class="prompt" hidden></div>
+          <progress id="diagProgress" max="1" value="0" hidden></progress>
+          <div id="diagResult" hidden>
+            <div class="grade-row"><span id="grade" class="grade">–</span><span id="gradeText"></span></div>
+            <dl id="diagStats" class="kv"></dl>
+            <ul id="diagTips" class="tips"></ul>
+            <p class="hint">Grade uses rule-of-thumb thresholds, not a formal standard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
