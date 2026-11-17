@@ -2,7 +2,10 @@
 
 PriBeatMic checks that your microphone works and how good it sounds. This page shows how to install it. You do not need any technical knowledge.
 
-**Download page:** REPO_URL/releases/latest
+**Download links**
+
+- Windows: [PriBeatMic-Setup-0.1.0.exe](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.0.exe)
+- Linux: [PriBeatMic-0.1.0.AppImage](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.0.AppImage)
 
 Pick the section for your computer:
 
@@ -16,8 +19,8 @@ Pick the section for your computer:
 
 ## Windows
 
-1. Open the **download page** above.
-2. Under **Assets**, click **PriBeatMic-Setup-0.1.0.exe**. It saves to your Downloads folder.
+1. Click the **Windows** download link above.
+2. Wait for **PriBeatMic-Setup-0.1.0.exe** to finish downloading. It saves to your Downloads folder. If your browser asks, choose **Keep**.
 3. Open your **Downloads** folder and double-click the file.
 4. Windows may show a blue box that says **"Windows protected your PC"**. This appears because the app is new, not because it is harmful.
    - Click **More info**.
@@ -31,8 +34,8 @@ To remove it: **Settings → Apps → Installed apps → PriBeatMic → Uninstal
 
 ## Linux
 
-1. Open the **download page** above.
-2. Under **Assets**, click **PriBeatMic-0.1.0.AppImage**. It saves to your Downloads folder.
+1. Click the **Linux** download link above.
+2. Wait for **PriBeatMic-0.1.0.AppImage** to finish downloading. It saves to your Downloads folder.
 3. Open your **Downloads** folder in the file manager.
 4. Right-click the file and choose **Properties**.
 5. Go to the **Permissions** tab and tick **"Allow executing file as program"** (on some systems it says **"Is executable"**). Close the window.
@@ -88,8 +91,8 @@ The installer is unsigned and installs per user, so it needs no administrator ri
 **From source** (Node.js 20 or newer)
 
 ```sh
-git clone REPO_URL.git
-cd REPO_NAME
+git clone https://github.com/jrorias/PriBeatMic.git
+cd PriBeatMic
 npm install
 npm start
 ```
