@@ -1,6 +1,6 @@
 {
   "name": "pribeatmic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop microphone tester: live levels, spectrum, recording and a guided quality check.",
   "main": "src/main.js",
   "author": "PriBeatMic",
@@ -10,7 +10,8 @@
     "start": "electron .",
     "selftest": "PRIBEATMIC_SELFTEST=1 electron .",
     "dist:linux": "electron-builder --linux",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
   },
   "build": {
     "appId": "app.pribeatmic.desktop",
@@ -39,6 +40,23 @@
       "artifactName": "PriBeatMic-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "PriBeatMic-${version}-mac.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "PriBeatMic needs the microphone to test it. Nothing you say leaves your computer."
+      }
     }
   },
   "devDependencies": {

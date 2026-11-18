@@ -1,13 +1,14 @@
 # PriBeatMic
 
-**A free desktop app that tells you whether your microphone works and how good it sounds.** It runs on Windows and Linux, works without internet, and nothing you say ever leaves your computer.
+**A free desktop app that tells you whether your microphone works and how good it sounds.** It runs on Windows, macOS and Linux, works without internet, and nothing you say ever leaves your computer.
 
 ## Download
 
 | Your computer | Click to download | Then |
 |---|---|---|
-| **Windows** | [PriBeatMic-Setup-0.1.0.exe](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.0.exe) | Double-click the file and follow the steps |
-| **Linux** | [PriBeatMic-0.1.0.AppImage](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.0.AppImage) | Allow it to run, then double-click |
+| **Windows** | [PriBeatMic-Setup-0.1.1.exe](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe) | Double-click the file and follow the steps |
+| **Mac** | [PriBeatMic-0.1.1-mac.dmg](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg) | Open it, drag PriBeatMic to Applications, then see the [Mac steps](INSTALL.md#mac) for the first launch |
+| **Linux** | [PriBeatMic-0.1.1.AppImage](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage) | Allow it to run, then double-click |
 
 **New to this? Follow the step-by-step guide: [INSTALL.md](INSTALL.md).** It is written for people who are not technical.
 
@@ -60,6 +61,8 @@ npm start
 
 - `npm run selftest` runs the audio pipeline hidden against Chromium's fake microphone and prints a JSON result.
 - `npm run dist:linux` builds `dist/PriBeatMic-<version>.AppImage` and a `.tar.gz`.
+- `npm run dist:mac` builds `dist/PriBeatMic-<version>-mac.dmg` (must be run on a Mac).
+- Pushing a tag such as `v0.1.1` makes GitHub build all three and attach them to a release (`.github/workflows/release.yml`).
 - `npm run dist:win` builds `dist/PriBeatMic-Setup-<version>.exe` (needs Wine when built on Linux).
 
 Layout:

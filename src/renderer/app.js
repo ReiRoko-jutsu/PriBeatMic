@@ -640,8 +640,20 @@ function finishRecording(interrupted = false) {
 async function saveRecording() {
   if (!lastWav) return;
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  const name = `pribeatmic-${stamp}.wav`;
   try {
-    const saved = await window.pribeatmic.saveWav(`pribeatmic-${stamp}.wav`, lastWav);
+    if (!window.pribeatmic) {
+      // Running as a web app (no Electron bridge): hand the file to the browser.
+      const a = document.createElement('a');
+      a.href = lastUrl;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      els.recNote.textContent = `Saved ${name} to your Downloads folder`;
+      return;
+    }
+    const saved = await window.pribeatmic.saveWav(name, lastWav);
     if (saved) els.recNote.textContent = `Saved to ${saved}`;
   } catch (err) {
     els.recNote.textContent = `Could not save: ${err.message || err}`;

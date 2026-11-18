@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, session, systemPreferences } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
@@ -83,7 +83,12 @@ app.whenReady().then(() => {
     return filePath;
   });
 
-  createWindow();
+  // macOS only hands out the microphone after its own system prompt.
+  if (process.platform === 'darwin' && !SELFTEST) {
+    systemPreferences.askForMediaAccess('microphone').catch(() => {}).finally(createWindow);
+  } else {
+    createWindow();
+  }
 });
 
 app.on('window-all-closed', () => app.quit());
