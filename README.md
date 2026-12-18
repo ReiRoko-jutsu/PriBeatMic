@@ -103,7 +103,6 @@ If you do not want to build anything, use the [download links](#download) at the
 - `npm start` runs the app.
 - `npm run selftest` runs the audio pipeline hidden with a fake microphone and prints a JSON result.
 - `npm run dist:win`, `npm run dist:mac`, `npm run dist:linux` build an installer into `dist/` (the Mac build must be run on a Mac).
-- Pushing a tag such as `v0.1.1` makes GitHub build all three and attach them to a release (`.github/workflows/release.yml`).
 
 ### If it does not start
 
