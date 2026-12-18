@@ -14,6 +14,9 @@ const els = {
   diagBtn: $('diagBtn'), copyBtn: $('copyBtn'), diagPrompt: $('diagPrompt'), diagProgress: $('diagProgress'),
   diagResult: $('diagResult'), grade: $('grade'), gradeText: $('gradeText'),
   diagStats: $('diagStats'), diagTips: $('diagTips'),
+  cmpBtn: $('cmpBtn'), cmpResult: $('cmpResult'), cmpGradeRaw: $('cmpGradeRaw'), cmpGradeProc: $('cmpGradeProc'),
+  cmpTable: $('cmpTable'), cmpTips: $('cmpTips'),
+  lufsM: $('lufsM'), lufsS: $('lufsS'), lufsI: $('lufsI'), lufsReset: $('lufsReset'), lufsHint: $('lufsHint'),
 };
 
 const DB_MIN = -72;            // bottom of the level meter
@@ -48,6 +51,54 @@ const meter = {
   blocks: 0, maxPeak: 0,
   lastSignalAt: 0, startedAt: 0,
 };
+
+// Loudness (ITU-R BS.1770). The worklet sends the K-weighted mean square of each
+// block; momentary = last 400 ms, short-term = last 3 s, integrated = gated mean.
+const BLOCK = 2048;
+const lufs = { ring: [], gated: [], maxGated: 20000 };
+const msToLufs = (ms) => (ms > 0 ? -0.691 + 10 * Math.log10(ms) : -Infinity);
+const fmtLufs = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} LUFS` : '—');
+
+function resetLoudness() {
+  lufs.ring.length = 0;
+  lufs.gated.length = 0;
+}
+
+function pushLoudness(kms) {
+  const keep = Math.ceil((3 * ctx.sampleRate) / BLOCK);
+  lufs.ring.push(kms);
+  if (lufs.ring.length > keep) lufs.ring.shift();
+  const nM = Math.round((0.4 * ctx.sampleRate) / BLOCK);
+  if (lufs.ring.length >= nM) {
+    lufs.gated.push(meanOf(lufs.ring, nM));
+    if (lufs.gated.length > lufs.maxGated) lufs.gated.shift();
+  }
+}
+
+function meanOf(arr, last) {
+  const from = Math.max(0, arr.length - last);
+  let sum = 0;
+  for (let i = from; i < arr.length; i++) sum += arr[i];
+  return arr.length > from ? sum / (arr.length - from) : 0;
+}
+
+function loudness() {
+  if (!ctx) return null;
+  const nM = Math.round((0.4 * ctx.sampleRate) / BLOCK);
+  const nS = Math.round((3 * ctx.sampleRate) / BLOCK);
+  const out = {
+    m: lufs.ring.length >= nM ? msToLufs(meanOf(lufs.ring, nM)) : -Infinity,
+    s: lufs.ring.length >= nS ? msToLufs(meanOf(lufs.ring, nS)) : -Infinity,
+    i: -Infinity,
+  };
+  const abs = lufs.gated.filter((v) => msToLufs(v) > -70);
+  if (abs.length) {
+    const rel = msToLufs(abs.reduce((a, b) => a + b, 0) / abs.length) - 10;
+    const g = abs.filter((v) => msToLufs(v) > rel);
+    if (g.length) out.i = msToLufs(g.reduce((a, b) => a + b, 0) / g.length);
+  }
+  return out;
+}
 
 let tap = null;                // receives Float32Array blocks while capturing
 let busy = null;               // 'record' | 'diag' | null
@@ -184,6 +235,7 @@ async function start() {
   });
 
   const now = performance.now();
+  resetLoudness();
   Object.assign(meter, {
     rms: 0, peak: 0, shown: DB_MIN, hold: -Infinity, holdAt: 0,
     clipAt: 0, clipTotal: 0, blocks: 0, maxPeak: 0, lastSignalAt: now, startedAt: now,
@@ -218,12 +270,14 @@ function updateButtons() {
   els.toggle.textContent = running ? 'Stop' : 'Start';
   els.recBtn.disabled = !running || busy === 'diag';
   els.diagBtn.disabled = !running || busy !== null;
+  els.cmpBtn.disabled = !running || busy !== null;
 }
 
 // ---------------------------------------------------------------- level data
 
 function onCaptureBlock(e) {
-  const { rms, peak, clipped, samples } = e.data;
+  const { rms, peak, clipped, samples, kms } = e.data;
+  if (typeof kms === 'number' && ctx) pushLoudness(kms);
   const now = performance.now();
   meter.rms = rms;
   meter.peak = peak;
@@ -493,6 +547,8 @@ function drawMeter(now) {
     els.rmsVal.textContent = '—';
     els.peakVal.textContent = '—';
     els.freqVal.textContent = '—';
+    els.lufsM.textContent = els.lufsS.textContent = els.lufsI.textContent = '—';
+    els.lufsHint.textContent = '';
     return;
   }
   els.rmsVal.textContent = fmtDb(rmsDb);
@@ -502,6 +558,17 @@ function drawMeter(now) {
   els.clipVal.classList.toggle('on', clipping);
   const lf = loudestFrequency();
   els.freqVal.textContent = lf ? `${lf.hz.toFixed(0)} Hz · ${lf.note}` : '—';
+  const ld = loudness();
+  if (ld) {
+    els.lufsM.textContent = fmtLufs(ld.m);
+    els.lufsS.textContent = fmtLufs(ld.s);
+    els.lufsI.textContent = fmtLufs(ld.i);
+    const ref = Number.isFinite(ld.s) ? ld.s : ld.i;
+    els.lufsHint.textContent = !Number.isFinite(ref) ? '' :
+      Math.abs(ref + 16) <= 2 ? 'On target for streaming (−16 LUFS)' :
+      ref < -18 ? `${(-16 - ref).toFixed(1)} LU below the −16 LUFS streaming target` :
+      ref > -14 ? `${(ref + 16).toFixed(1)} LU above the −16 LUFS streaming target` : '';
+  }
 
   if (busy === null) {
     const track = stream && stream.getAudioTracks()[0];
@@ -685,6 +752,55 @@ function frameRms(samples, frameLen) {
   return out;
 }
 
+// Single-frequency amplitude (dBFS) of a sinusoid at `f`, Hann-windowed Goertzel.
+function toneDb(x, f, rate) {
+  const w = 2 * Math.PI * f / rate;
+  const coeff = 2 * Math.cos(w);
+  let s1 = 0, s2 = 0, wsum = 0;
+  const n = x.length;
+  for (let i = 0; i < n; i++) {
+    const win = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+    wsum += win;
+    const s = x[i] * win + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s;
+  }
+  const re = s1 - s2 * Math.cos(w);
+  const im = s2 * Math.sin(w);
+  return toDb((2 * Math.sqrt(re * re + im * im)) / wsum);
+}
+
+// Looks for 50 / 60 Hz mains hum: a narrow peak at the fundamental or one of its
+// first harmonics that stands well above the noise just beside it.
+function detectHum(quiet, rate) {
+  if (quiet.length < rate) return null;
+  const seg = quiet.subarray(0, Math.min(quiet.length, rate * 3));
+  let best = null;
+  for (const base of [50, 60]) {
+    let strongest = null;
+    let count = 0;
+    for (let k = 1; k <= 4; k++) {
+      const f = base * k;
+      if (f > rate / 2 - 20) break;
+      const tone = toneDb(seg, f, rate);
+      const side = [-7, -4, 4, 7].map((d) => 10 ** (toneDb(seg, f + d, rate) / 10));
+      const floor = 10 * Math.log10(side.reduce((a, b) => a + b, 0) / side.length);
+      const excess = tone - floor;
+      if (excess >= 12 && tone > -85) {
+        count++;
+        if (!strongest || tone > strongest.levelDb) strongest = { hz: f, levelDb: tone, excess };
+      }
+    }
+    if (strongest && (!best || strongest.levelDb > best.levelDb)) best = { base, count, ...strongest };
+  }
+  return best;
+}
+
+function humText(h) {
+  if (!h) return 'none';
+  return `${h.base} Hz (${h.count} tone${h.count > 1 ? 's' : ''}, ${h.levelDb.toFixed(0)} dB)`;
+}
+
 function analyse(silence, speech, rate) {
   const frameLen = Math.round(rate * 0.02);
 
@@ -730,6 +846,7 @@ function analyse(silence, speech, rate) {
     clipPct: speech.length ? (clipped / speech.length) * 100 : 0,
     dc,
     activeRatio,
+    hum: detectHum(quiet, rate),
   };
 }
 
@@ -764,6 +881,10 @@ function judge(r, processing) {
   if (Number.isFinite(r.noiseDb) && r.noiseDb > -45) {
     tips.push('Background noise is high. Look for fans, hum or a noisy cable, or move the mic closer so you can lower the gain.');
   }
+  if (r.hum) {
+    tips.push(`${r.hum.base} Hz mains hum detected (${r.hum.count} tone${r.hum.count > 1 ? 's' : ''}, strongest ${r.hum.levelDb.toFixed(0)} dBFS). Try a balanced/XLR cable, move the mic and its cable away from power supplies and transformers, plug into a different outlet, or use a USB mic if the hum is analogue.`);
+    if (r.hum.levelDb > -55) idx = Math.min(4, idx + 1);
+  }
   if (Math.abs(r.dc) > 0.01) {
     tips.push('The signal has a DC offset, which usually points to a faulty input or driver.');
   }
@@ -779,13 +900,9 @@ function judge(r, processing) {
   return { grade: grades[idx], cls: idx <= 1 ? '' : idx === 2 ? 'mid' : 'low', text, tips };
 }
 
-async function runCheck() {
-  if (!running || busy) return;
-  busy = 'diag';
-  updateButtons();
-  els.diagResult.hidden = true;
-  els.copyBtn.hidden = true;
-  els.diagPrompt.hidden = false;
+// One full measurement (countdown, quiet phase, speech phase). Returns null if
+// the microphone stopped part-way.
+async function measureOnce(tag = '') {
   const rate = ctx.sampleRate;
   const track = stream.getAudioTracks()[0];
   const settings = track.getSettings();
@@ -797,33 +914,155 @@ async function runCheck() {
 
   try {
     for (let n = 3; n > 0 && running; n--) {
-      els.diagPrompt.textContent = `Get ready… ${n}`;
+      els.diagPrompt.textContent = `${tag}Get ready… ${n}`;
       await sleep(700);
     }
-    els.diagPrompt.textContent = 'Step 1 of 2 — stay completely quiet…';
+    els.diagPrompt.textContent = `${tag}Step 1 of 2 — stay completely quiet…`;
     setStatus('Quality check: measuring background noise.');
     const silence = await captureFor(3000);
 
     els.diagPrompt.textContent =
-      'Step 2 of 2 — speak at your normal volume: “The quick brown fox jumps over the lazy dog. One, two, three, four, five.”';
+      `${tag}Step 2 of 2 — speak at your normal volume: “The quick brown fox jumps over the lazy dog. One, two, three, four, five.”`;
     setStatus('Quality check: measuring your voice.');
     const speech = await captureFor(6000);
 
-    if (!running) {
+    if (!running) return null;
+
+    const r = analyse(silence, speech, rate);
+    return { r, verdict: judge(r, processing), label, rate, processing };
+  } finally {
+    els.diagProgress.hidden = true;
+  }
+}
+
+async function runCheck() {
+  if (!running || busy) return;
+  busy = 'diag';
+  updateButtons();
+  els.diagResult.hidden = true;
+  els.cmpResult.hidden = true;
+  els.copyBtn.hidden = true;
+  els.diagPrompt.hidden = false;
+  try {
+    const m = await measureOnce();
+    if (!m) {
       els.diagPrompt.textContent = 'The check was interrupted because the microphone stopped.';
       return;
     }
-
-    const r = analyse(silence, speech, rate);
-    const verdict = judge(r, processing);
-    showResult(r, verdict, label, rate, processing);
+    showResult(m.r, m.verdict, m.label, m.rate, m.processing);
     els.diagPrompt.hidden = true;
     setStatus('Quality check finished.', 'ok');
   } finally {
-    els.diagProgress.hidden = true;
     busy = null;
     updateButtons();
   }
+}
+
+// Runs the check with all processing off, then with it on, and compares.
+async function runCompare() {
+  if (!running || busy) return;
+  busy = 'diag';
+  const saved = { ec: els.ec.checked, ns: els.ns.checked, agc: els.agc.checked };
+  updateButtons();
+  els.diagResult.hidden = true;
+  els.cmpResult.hidden = true;
+  els.copyBtn.hidden = true;
+  els.diagPrompt.hidden = false;
+  const setProcessing = async (on) => {
+    els.ec.checked = els.ns.checked = els.agc.checked = on;
+    await start();
+  };
+  try {
+    await setProcessing(false);
+    const raw = running ? await measureOnce('Raw (processing off) — ') : null;
+    let proc = null;
+    if (raw) {
+      await setProcessing(true);
+      proc = running ? await measureOnce('Processed (processing on) — ') : null;
+    }
+    if (!raw || !proc) {
+      els.diagPrompt.textContent = 'The comparison was interrupted because the microphone stopped.';
+      return;
+    }
+    showCompare(raw, proc);
+    els.diagPrompt.hidden = true;
+    setStatus('Comparison finished.', 'ok');
+  } finally {
+    els.ec.checked = saved.ec;
+    els.ns.checked = saved.ns;
+    els.agc.checked = saved.agc;
+    busy = null;
+    await start();   // back to the user's own settings
+  }
+}
+
+function showCompare(raw, proc) {
+  const a = raw.r, b = proc.r;
+  const num = (v, unit = 'dB') => (Number.isFinite(v) ? `${v.toFixed(1)} ${unit}` : '—');
+  const delta = (x, y, unit = 'dB') =>
+    Number.isFinite(x) && Number.isFinite(y) ? `${y - x >= 0 ? '+' : ''}${(y - x).toFixed(1)} ${unit}` : '—';
+  const rows = [
+    ['Noise floor', num(a.noiseDb), num(b.noiseDb), delta(a.noiseDb, b.noiseDb)],
+    ['Speech level', num(a.speechDb), num(b.speechDb), delta(a.speechDb, b.speechDb)],
+    ['Signal-to-noise', a.snr === null ? 'n/a' : num(a.snr), b.snr === null ? 'n/a' : num(b.snr),
+      a.snr === null || b.snr === null ? '—' : delta(a.snr, b.snr)],
+    ['Peak', num(a.peakDb), num(b.peakDb), delta(a.peakDb, b.peakDb)],
+    ['Clipped samples', `${a.clipPct.toFixed(3)} %`, `${b.clipPct.toFixed(3)} %`, ''],
+    ['Mains hum', humText(a.hum), humText(b.hum), ''],
+  ];
+  els.cmpTable.replaceChildren();
+  const head = els.cmpTable.insertRow();
+  for (const t of ['', 'Raw', 'Processed', 'Change']) {
+    const th = document.createElement('th');
+    th.textContent = t;
+    head.append(th);
+  }
+  for (const row of rows) {
+    const tr = els.cmpTable.insertRow();
+    row.forEach((t, i) => {
+      const td = tr.insertCell();
+      td.textContent = t;
+      if (i === 0) td.className = 'k';
+    });
+  }
+  for (const [el, m] of [[els.cmpGradeRaw, raw], [els.cmpGradeProc, proc]]) {
+    el.textContent = m.verdict.grade;
+    el.className = `grade ${m.verdict.cls}`.trim();
+  }
+
+  const tips = [];
+  if (a.snr !== null && b.snr !== null) {
+    const d = b.snr - a.snr;
+    if (d >= 3) tips.push(`Processing improved the signal-to-noise ratio by ${d.toFixed(1)} dB.`);
+    else if (d <= -3) tips.push(`Processing made the signal-to-noise ratio worse by ${(-d).toFixed(1)} dB — leaving it off is better for this mic.`);
+    else tips.push('Processing barely changed the signal-to-noise ratio, so the raw mic is already doing the job.');
+  }
+  if (Number.isFinite(a.speechDb) && Number.isFinite(b.speechDb) && Math.abs(b.speechDb - a.speechDb) >= 6) {
+    tips.push(`Your voice level shifted by ${delta(a.speechDb, b.speechDb)} — auto gain is likely changing the volume on its own.`);
+  }
+  if (a.hum && !b.hum) tips.push('Noise suppression hides the hum, but it is still in the raw signal. Fix the cause for a clean signal without processing.');
+  if (proc.processing.length === 0) {
+    tips.push('The system did not apply any processing to the second run, so the two runs match closely. This mic or driver may ignore these settings.');
+  }
+  if (!tips.length) tips.push('No notable differences.');
+  els.cmpTips.replaceChildren();
+  for (const t of tips) {
+    const li = document.createElement('li');
+    li.textContent = t;
+    els.cmpTips.append(li);
+  }
+  els.cmpResult.hidden = false;
+  els.copyBtn.hidden = false;
+
+  lastReport = [
+    'PriBeatMic quality check — raw vs. processed',
+    `Device: ${raw.label}`,
+    `Sample rate: ${raw.rate} Hz`,
+    `Grade: raw ${raw.verdict.grade} (${raw.verdict.text}), processed ${proc.verdict.grade} (${proc.verdict.text})`,
+    ...rows.map(([k, x, y, d]) => `${k}: raw ${x} | processed ${y}${d ? ` | change ${d}` : ''}`),
+    'Notes:',
+    ...tips.map((t) => `- ${t}`),
+  ].join('\n');
 }
 
 function showResult(r, verdict, label, rate, processing) {
@@ -834,6 +1073,7 @@ function showResult(r, verdict, label, rate, processing) {
     ['Peak', fmtDb(r.peakDb)],
     ['Clipped samples', `${r.clipPct.toFixed(3)} %`],
     ['DC offset', r.dc.toFixed(4)],
+    ['Mains hum', humText(r.hum)],
   ];
   els.grade.textContent = verdict.grade;
   els.grade.className = `grade ${verdict.cls}`.trim();
@@ -847,6 +1087,7 @@ function showResult(r, verdict, label, rate, processing) {
     els.diagTips.append(li);
   }
   els.diagResult.hidden = false;
+  els.cmpResult.hidden = true;
   els.copyBtn.hidden = false;
 
   lastReport = [
@@ -900,6 +1141,8 @@ els.monitorVol.addEventListener('input', applyMonitor);
 els.recBtn.addEventListener('click', () => (recording ? finishRecording() : beginRecording()));
 els.saveBtn.addEventListener('click', saveRecording);
 els.diagBtn.addEventListener('click', runCheck);
+els.cmpBtn.addEventListener('click', runCompare);
+els.lufsReset.addEventListener('click', resetLoudness);
 els.copyBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(lastReport);
@@ -947,6 +1190,8 @@ window.__selftest = async () => {
     const r = analyse(samples.subarray(0, half), samples.subarray(half), ctx.sampleRate);
     out.analysis = { noiseDb: r.noiseDb, speechDb: r.speechDb, peakDb: r.peakDb, clipPct: r.clipPct };
     out.verdict = judge(r, []).grade;
+    out.hum = r.hum;
+    out.lufs = loudness();
 
     out.ok = out.blocks > 20 && out.capturedSeconds > 2 && out.wavBytes > 44 && out.maxPeakDb > -60;
   } catch (err) {

@@ -40,6 +40,15 @@
         <div class="readouts single">
           <div><span class="label">Loudest frequency</span><span id="freqVal" class="value">—</span></div>
         </div>
+        <div class="readouts" title="ITU-R BS.1770 K-weighted loudness. Streaming platforms usually target about -16 LUFS for voice.">
+          <div><span class="label">Momentary LUFS</span><span id="lufsM" class="value">—</span></div>
+          <div><span class="label">Short-term LUFS</span><span id="lufsS" class="value">—</span></div>
+          <div><span class="label">Integrated LUFS</span><span id="lufsI" class="value">—</span></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="lufsReset">Reset loudness</button>
+          <span id="lufsHint" class="hint"></span>
+        </div>
       </div>
 
       <div class="card">
@@ -96,10 +105,17 @@
           <h2>Quality check</h2>
           <div class="row">
             <button id="diagBtn" class="primary">Run check</button>
+            <button id="cmpBtn" title="Runs the check twice: once with all processing off, once with it on">Compare raw vs. processed</button>
             <button id="copyBtn" hidden>Copy report</button>
           </div>
           <div id="diagPrompt" class="prompt" hidden></div>
           <progress id="diagProgress" max="1" value="0" hidden></progress>
+          <div id="cmpResult" hidden>
+            <div class="grade-row"><span id="cmpGradeRaw" class="grade">–</span><span>Raw</span>
+              <span id="cmpGradeProc" class="grade">–</span><span>Processed</span></div>
+            <table id="cmpTable" class="cmp"></table>
+            <ul id="cmpTips" class="tips"></ul>
+          </div>
           <div id="diagResult" hidden>
             <div class="grade-row"><span id="grade" class="grade">–</span><span id="gradeText"></span></div>
             <dl id="diagStats" class="kv"></dl>

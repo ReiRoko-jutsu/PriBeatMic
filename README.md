@@ -20,6 +20,8 @@
 - **Warns about distortion.** A red **CLIP** warning appears when you are too loud for the microphone.
 - **Shows your sound as pictures.** A live wave, a pitch chart and a scrolling "heat map" of your voice.
 - **Tests your speakers too.** Left, right and both, so you can tell a microphone problem from a headphone problem.
+- **Measures loudness (LUFS).** A live loudness meter with a streaming-target hint, useful for videos and podcasts.
+- **Finds hum and compares clean-up.** Detects mains hum, and can run the check with sound clean-up off and on to show what it changes.
 - **Works with any microphone.** Choose from every microphone connected to your computer, and switch between them at any time.
 
 ## How it differs from online mic test websites
@@ -50,25 +52,73 @@
 
 ---
 
-## For developers
+## Feature guide
 
-Built with Electron. Requires Node.js 20 or newer.
+| Feature | What it does | Problem it solves |
+|---|---|---|
+| **Input level meter** | Live bar with RMS, peak-hold and a CLIP lamp | "Is my mic even working, and am I too loud or too quiet?" |
+| **Loudness meter (LUFS)** | Momentary, short-term and integrated loudness (ITU-R BS.1770), with a hint against the −16 LUFS streaming target | Voice that is too quiet or too loud on YouTube, Twitch, podcasts and calls |
+| **Waveform, spectrum, spectrogram** | Three live pictures of your sound, plus the loudest pitch and note | Seeing hum, hiss, muffled sound or harsh highs instead of guessing |
+| **Quality check (A to F)** | 3 s of silence + 6 s of speech, then a grade with advice | Knowing if a mic is good, and exactly what to fix |
+| **Mains hum detector** | Finds 50 / 60 Hz hum and its harmonics in the quiet phase | The low "buzz" caused by cables, power supplies and bad grounding |
+| **Raw vs. processed comparison** | Runs the check with all clean-up off, then on, and compares side by side | Finding out if noise suppression or auto gain is helping, hiding a problem, or hurting |
+| **Record, play back, save WAV** | Up to 5 minutes, uncompressed | Hearing what others hear and keeping a sample to share |
+| **Hear myself (monitor)** | Live playback through headphones with a volume slider | Checking your sound in real time |
+| **Speaker test** | Left, right and both tones | Telling a mic problem from a headphone problem |
+| **Device info** | Sample rate, channels and the processing the system applied | Support questions such as "what mic is this and how is it set up?" |
+
+## Who it helps
+
+- **Students and remote learners:** check your mic before an online class, exam or interview, and fix a quiet or noisy mic without asking for help.
+- **Streamers, YouTubers and podcasters:** hit a sensible loudness target and catch hum and clipping before you publish.
+- **Musicians, singers and voice artists:** see your voice on the spectrum and spectrogram, and compare two microphones with the same phrase.
+- **Remote workers and teachers:** make sure colleagues can hear you clearly on calls.
+- **Audio engineers and IT support:** a quick offline check of a microphone, cable or room, with numbers you can copy into a report.
+- **Developers and students of code:** a small, readable Electron project that shows the Web Audio API, AudioWorklets, FFT drawing, K-weighted loudness and Goertzel tone detection in plain JavaScript.
+
+## Run it on your own computer
+
+### What to install first
+
+1. **Node.js 20 or newer** (includes `npm`): <https://nodejs.org>. Check with `node --version`.
+2. **Git** (only if you want to download the code with it): <https://git-scm.com>.
+3. A **microphone**. Windows, macOS and Linux all work.
+4. About **500 MB** of free disk space. `npm install` downloads the Electron runtime (roughly 100 to 200 MB), which needs an internet connection once.
+
+### Steps
 
 ```sh
+git clone https://github.com/ReiRoko-jutsu/PriBeatMic.git
+cd PriBeatMic
 npm install
 npm start
 ```
 
-- `npm run selftest` runs the audio pipeline hidden against Chromium's fake microphone and prints a JSON result.
-- `npm run dist:linux` builds `dist/PriBeatMic-<version>.AppImage` and a `.tar.gz`.
-- `npm run dist:mac` builds `dist/PriBeatMic-<version>-mac.dmg` (must be run on a Mac).
+The app window opens. Allow microphone access if your system asks.
+
+If you do not want to build anything, use the [download links](#download) at the top instead.
+
+### Useful commands
+
+- `npm start` runs the app.
+- `npm run selftest` runs the audio pipeline hidden with a fake microphone and prints a JSON result.
+- `npm run dist:win`, `npm run dist:mac`, `npm run dist:linux` build an installer into `dist/` (the Mac build must be run on a Mac).
 - Pushing a tag such as `v0.1.1` makes GitHub build all three and attach them to a release (`.github/workflows/release.yml`).
-- `npm run dist:win` builds `dist/PriBeatMic-Setup-<version>.exe` (needs Wine when built on Linux).
+
+### If it does not start
+
+- **`electron` not found or a blank download:** run `npm install` again with internet access.
+- **No microphone listed:** check the system privacy settings allow microphone access for desktop apps.
+- **Out of memory while installing or starting:** close other heavy apps, then run it from a normal terminal.
+
+## For developers
+
+Built with Electron. Requires Node.js 20 or newer.
 
 Layout:
 
-- `src/main.js` — window, microphone permission, save dialog
-- `src/preload.js` — the one bridge call the page can make (`saveWav`)
-- `src/renderer/` — UI, drawing and analysis; `capture-worklet.js` runs on the audio thread
+- `src/main.js`: window, microphone permission, save dialog
+- `src/preload.js`: the one bridge call the page can make (`saveWav`)
+- `src/renderer/`: UI, drawing and analysis; `capture-worklet.js` runs on the audio thread and computes levels and K-weighted loudness
 
 Licence: MIT.
