@@ -1,14 +1,6 @@
 # PriBeatMic
 
-**A free desktop app that tells you whether your microphone works and how good it sounds.** It runs on Windows, macOS and Linux, works without internet, and nothing you say ever leaves your computer.
-
-## Download
-
-| Your computer | Click to download | Then |
-|---|---|---|
-| **Windows** | [PriBeatMic-Setup-0.1.1.exe](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe) | Double-click the file and follow the steps |
-| **Mac** | [PriBeatMic-0.1.1-mac.dmg](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg) | Open it, drag PriBeatMic to Applications, then see the [Mac steps](INSTALL.md#mac) for the first launch |
-| **Linux** | [PriBeatMic-0.1.1.AppImage](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage) | Allow it to run, then double-click |
+**A free desktop app that tells you whether your microphone works and how good it sounds.**
 
 **New to this? Follow the step-by-step guide: [INSTALL.md](INSTALL.md).** It is written for people who are not technical.
 
@@ -95,8 +87,6 @@ npm start
 ```
 
 The app window opens. Allow microphone access if your system asks.
-
-If you do not want to build anything, use the [download links](#download) at the top instead.
 
 ### Useful commands
 
