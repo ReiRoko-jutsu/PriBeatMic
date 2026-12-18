@@ -6,9 +6,9 @@
 
 | Your computer | Click to download | Then |
 |---|---|---|
-| **Windows** | [PriBeatMic-Setup-0.1.1.exe](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe) | Double-click the file and follow the steps |
-| **Mac** | [PriBeatMic-0.1.1-mac.dmg](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg) | Open it, drag PriBeatMic to Applications, then see the [Mac steps](INSTALL.md#mac) for the first launch |
-| **Linux** | [PriBeatMic-0.1.1.AppImage](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage) | Allow it to run, then double-click |
+| **Windows** | [PriBeatMic-Setup-0.1.1.exe](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe) | Double-click the file and follow the steps |
+| **Mac** | [PriBeatMic-0.1.1-mac.dmg](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg) | Open it, drag PriBeatMic to Applications, then see the [Mac steps](INSTALL.md#mac) for the first launch |
+| **Linux** | [PriBeatMic-0.1.1.AppImage](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage) | Allow it to run, then double-click |
 
 **New to this? Follow the step-by-step guide: [INSTALL.md](INSTALL.md).** It is written for people who are not technical.
 

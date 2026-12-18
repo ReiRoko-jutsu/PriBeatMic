@@ -4,9 +4,9 @@ PriBeatMic checks that your microphone works and how good it sounds. This page s
 
 **Download links**
 
-- Windows: [PriBeatMic-Setup-0.1.1.exe](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe)
-- Mac: [PriBeatMic-0.1.1-mac.dmg](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg)
-- Linux: [PriBeatMic-0.1.1.AppImage](https://github.com/jrorias/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage)
+- Windows: [PriBeatMic-Setup-0.1.1.exe](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-Setup-0.1.1.exe)
+- Mac: [PriBeatMic-0.1.1-mac.dmg](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1-mac.dmg)
+- Linux: [PriBeatMic-0.1.1.AppImage](https://github.com/ReiRoko-jutsu/PriBeatMic/releases/latest/download/PriBeatMic-0.1.1.AppImage)
 
 Pick the section for your computer:
 
@@ -112,7 +112,7 @@ The installer is unsigned and installs per user, so it needs no administrator ri
 **From source** (Node.js 20 or newer)
 
 ```sh
-git clone https://github.com/jrorias/PriBeatMic.git
+git clone https://github.com/ReiRoko-jutsu/PriBeatMic.git
 cd PriBeatMic
 npm install
 npm start
