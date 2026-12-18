@@ -2,7 +2,7 @@
 
 **A free desktop app that tells you whether your microphone works and how good it sounds.**
 
-**New to this? Follow the step-by-step guide: [INSTALL.md](INSTALL.md).** It is written for people who are not technical.
+**Not a developer? Follow the step-by-step guide: [INSTALL.md](INSTALL.md).** Install one free helper, then start the app with a double-click (`Start PriBeatMic.bat` on Windows, `start.command` on Mac, `start.sh` on Linux).
 
 ## What it does
 
